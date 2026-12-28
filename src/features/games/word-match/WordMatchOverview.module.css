@@ -1,0 +1,919 @@
+/* After Its Kind: the game's own screen, full screen over a table of drifting cards (as David vs
+   Saul opens over its landscape), and the first-time tutorial. */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  color: var(--text);
+  background: #070a0d;
+  container-type: inline-size;
+  overflow: hidden;
+  --paper: #efe7d6;
+  --paper-2: #e4d9c2;
+  --ink: #1f1a14;
+  --gold: #d9b26a;
+  --cat-a: #12313a;
+  --cat-b: #0c2229;
+}
+
+/* The table: dark felt with a soft lamp light over it */
+.table {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 70% 40%, rgba(125, 211, 230, 0.1), transparent 70%),
+    radial-gradient(90% 60% at 50% 110%, rgba(226, 180, 110, 0.1), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
+    #090c0f;
+}
+
+.drift {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.drift .driftCard {
+  position: absolute;
+  width: clamp(64px, 13cqi, 132px);
+  height: calc(clamp(64px, 13cqi, 132px) * 1.32);
+  --fs: clamp(11px, 2.1cqi, 19px);
+  opacity: 0.9;
+  animation: drift 10s ease-in-out infinite alternate;
+  transform: rotate(var(--r));
+}
+
+.driftText {
+  font-size: var(--fs);
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-6px, -4px) rotate(var(--r));
+  }
+  to {
+    transform: translate(10px, 12px) rotate(calc(var(--r) + 5deg));
+  }
+}
+
+.still .driftCard,
+.still * {
+  animation: none !important;
+}
+
+.shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(85% 70% at 12% 22%, rgba(4, 6, 8, 0.86), rgba(4, 6, 8, 0.5) 45%, transparent 75%),
+    linear-gradient(180deg, rgba(4, 6, 8, 0.35) 0%, transparent 22%, transparent 78%, rgba(4, 6, 8, 0.7) 100%);
+}
+
+.scroll {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.first {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 14px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(6, 8, 10, 0.5);
+  color: var(--text-2);
+}
+
+.storyBtn,
+.skipBtn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(6, 8, 10, 0.5);
+  color: var(--text);
+  font-size: var(--fs-small);
+}
+
+.hero {
+  display: grid;
+  gap: 14px;
+  padding: 20px var(--gutter) 8px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  animation: rise 700ms var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.title {
+  font-size: calc(clamp(46px, 11cqi, 104px) - 2px);
+  font-weight: 700;
+  line-height: 0.9;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+  max-width: 9ch;
+}
+
+.title em {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.46em;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+.lead {
+  color: var(--text-2);
+  font-size: var(--fs-body);
+  max-width: 40ch;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 10px;
+}
+
+.progress {
+  color: var(--accent);
+}
+
+.levelBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-line);
+  background: linear-gradient(rgba(125, 211, 230, 0.06), rgba(125, 211, 230, 0.06)), rgba(7, 11, 14, 0.88);
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.levelBtn svg {
+  color: var(--accent);
+}
+
+.levelBtn:hover,
+.levelBtnOn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 18px rgba(125, 211, 230, 0.22);
+}
+
+.chooseBtn svg {
+  transition: transform 250ms var(--ease-out);
+  transform: rotate(90deg);
+}
+
+.levelBtnOn svg {
+  transform: rotate(-90deg);
+}
+
+/* ───────────── The sixty tables */
+
+.levels {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px var(--gutter) 8px;
+  animation: rise 700ms 120ms var(--ease-out) both;
+}
+
+.levelsHead {
+  display: grid;
+  gap: 6px;
+}
+
+.levelsHead > span,
+.helpersHead > span {
+  color: var(--accent);
+}
+
+.levelsTitle {
+  font-size: calc(clamp(28px, 6cqi, 40px) - 2px);
+  font-weight: 700;
+}
+
+.grid {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 10px;
+}
+
+.cell {
+  width: 100%;
+  aspect-ratio: 1 / 1.32;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms;
+}
+
+a.cell:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--accent-line), 0 10px 18px rgba(0, 0, 0, 0.5);
+}
+
+.cellNum {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cellCats {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.cellDone {
+  opacity: 0.85;
+}
+
+.cellTick {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 11px;
+  color: #3e8a5a;
+  font-weight: 700;
+}
+
+.cellLocked {
+  color: rgba(214, 236, 242, 0.6);
+}
+
+.cellLocked .cellNum {
+  font-size: 16px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.helpersHead {
+  margin-top: 26px;
+}
+
+.helpers {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.helpers li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 13, 16, 0.78);
+}
+
+.helperIcon {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+}
+
+.helperName {
+  font-weight: 600;
+}
+
+.helperName b {
+  color: var(--accent);
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.helperText {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.locked {
+  opacity: 0.55;
+}
+
+.note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.footer {
+  width: 100%;
+  max-width: 1180px;
+  margin: auto auto 0;
+  padding: 24px var(--gutter) 0;
+}
+
+.notice {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ───────────── The tutorial */
+
+.tutorial {
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(18px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(70% 50% at 50% 40%, rgba(125, 211, 230, 0.08), transparent 70%),
+    #090c0f;
+}
+
+.tStepNo {
+  color: var(--accent);
+}
+
+.tBody {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* The little table: positions inside it are in container units */
+.stage {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1 / 0.8;
+  container-type: inline-size;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(80% 70% at 50% 30%, rgba(125, 211, 230, 0.07), transparent 70%),
+    #0c1115;
+  overflow: hidden;
+}
+
+.stage .tCard {
+  position: absolute;
+  width: 19cqi;
+  height: 25cqi;
+  --fs: 3.6cqi;
+}
+
+.tText {
+  font-size: var(--fs);
+}
+
+.tCount {
+  position: absolute;
+  bottom: 3.2cqi;
+  font-size: 2.6cqi;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.tSlot {
+  position: absolute;
+  width: 19cqi;
+  height: 25cqi;
+  border-radius: 9px;
+  border: 1px dashed rgba(217, 178, 106, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 2.6cqi;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(217, 178, 106, 0.6);
+}
+
+/* A pointing hand: a ring that taps the card being moved */
+.tHand {
+  position: absolute;
+  left: 13cqi;
+  top: 54cqi;
+  width: 6cqi;
+  height: 6cqi;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 12px rgba(125, 211, 230, 0.7);
+  animation: tap 4s ease-in-out infinite;
+}
+
+@keyframes tap {
+  0%, 10% { opacity: 0; transform: scale(1.6); }
+  18% { opacity: 1; transform: scale(1); }
+  26% { opacity: 1; transform: scale(0.8); }
+  40%, 100% { opacity: 0; transform: translateY(-40cqi) scale(1); }
+}
+
+.aOpen {
+  animation: open 4s var(--ease-out) infinite;
+}
+
+@keyframes open {
+  0%, 25% { transform: none; }
+  50%, 92% { transform: translateY(-40cqi); }
+  100% { transform: translateY(-40cqi); opacity: 0; }
+}
+
+.aSortA {
+  animation: sortA 4.4s var(--ease-out) infinite;
+}
+
+@keyframes sortA {
+  0%, 12% { transform: none; }
+  32%, 92% { transform: translate(-46cqi, -35cqi); }
+  100% { transform: translate(-46cqi, -35cqi); opacity: 0; }
+}
+
+.aSortB {
+  animation: sortB 4.4s var(--ease-out) infinite;
+}
+
+@keyframes sortB {
+  0%, 42% { transform: none; }
+  62%, 92% { transform: translate(-69cqi, -30cqi); }
+  100% { transform: translate(-69cqi, -30cqi); opacity: 0; }
+}
+
+.tBadge {
+  position: absolute;
+  font-size: 3cqi;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.tBadge > span {
+  position: absolute;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.aCount1 {
+  animation: count1 4.4s infinite;
+}
+
+@keyframes count1 {
+  0%, 30% { opacity: 0; }
+  34%, 58% { opacity: 1; }
+  62%, 100% { opacity: 0; }
+}
+
+.aCount2 {
+  animation: count2 4.4s infinite;
+}
+
+@keyframes count2 {
+  0%, 60% { opacity: 0; }
+  64%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.aLast {
+  animation: last 4.6s var(--ease-out) infinite;
+}
+
+@keyframes last {
+  0%, 10% { transform: none; opacity: 1; }
+  30% { transform: translate(-46cqi, -25cqi); opacity: 1; }
+  44%, 100% { transform: translate(-46cqi, -60cqi); opacity: 0; }
+}
+
+.aLeave {
+  position: absolute;
+  width: 19cqi;
+  height: 40cqi;
+  animation: leave 4.6s var(--ease-out) infinite;
+}
+
+@keyframes leave {
+  0%, 30% { transform: none; opacity: 1; filter: none; }
+  36% { filter: drop-shadow(0 0 10px rgba(226, 191, 114, 0.9)); }
+  44%, 100% { transform: translateY(-40cqi); opacity: 0; }
+}
+
+.tVerse {
+  position: absolute;
+  display: grid;
+  gap: 2px;
+  padding: 2.4cqi 3.2cqi;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 191, 114, 0.6);
+  background: rgba(16, 21, 26, 0.92);
+  font-size: 3.6cqi;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tVerse em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 2.6cqi;
+  color: var(--gold);
+}
+
+.aVerse {
+  animation: verse 4.6s infinite;
+  opacity: 0;
+}
+
+@keyframes verse {
+  0%, 36% { opacity: 0; transform: translateY(6px); }
+  44%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+.tMoves {
+  position: absolute;
+  width: 40cqi;
+  height: 22cqi;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--accent-line);
+  background: rgba(10, 13, 16, 0.9);
+}
+
+.tMoves > span {
+  grid-area: 1 / 1;
+  font-size: 11cqi;
+  font-weight: 700;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.tMoves em {
+  grid-area: 2 / 1;
+  font-style: normal;
+  font-size: 2.8cqi;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.aM1 { animation: m1 3.6s infinite; }
+.aM2 { animation: m2 3.6s infinite; }
+.aM3 { animation: m3 3.6s infinite; }
+
+@keyframes m1 { 0%, 30% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes m2 { 0%, 32% { opacity: 0; } 36%, 64% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes m3 { 0%, 66% { opacity: 0; } 70%, 100% { opacity: 1; } }
+
+.tHelpers {
+  position: absolute;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 92cqi;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2cqi;
+}
+
+.tHelpers li {
+  display: grid;
+  justify-items: center;
+  gap: 1.6cqi;
+  padding: 3cqi 1cqi;
+  border-radius: 12px;
+  border: 1px solid var(--accent-line);
+  background: rgba(10, 13, 16, 0.85);
+  color: var(--accent);
+  font-size: 3cqi;
+}
+
+.tHelpers li span {
+  color: var(--text);
+}
+
+.aHelper {
+  animation: helper 2.4s ease-in-out infinite;
+}
+
+@keyframes helper {
+  0%, 100% { box-shadow: none; transform: none; }
+  20% { box-shadow: 0 0 16px rgba(125, 211, 230, 0.45); transform: translateY(-1.5cqi); }
+  40% { box-shadow: none; transform: none; }
+}
+
+.tCaption {
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  max-width: 44ch;
+  animation: rise 500ms var(--ease-out) both;
+}
+
+.tCaption h2 {
+  font-size: clamp(24px, 6cqi, 34px);
+  font-weight: 700;
+}
+
+.tCaption p {
+  color: var(--text-2);
+}
+
+.tNav {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tDots {
+  display: flex;
+  gap: 6px;
+}
+
+.tDots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.tDots .tDotOn {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(125, 211, 230, 0.6);
+}
+
+.tButtons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .levels,
+  .tCaption {
+    animation: none;
+  }
+}
+
+/* ───────────── The tutorial's drags and flips (each plays once and stays) */
+
+.stage .dragged {
+  z-index: 3;
+  translate: 0 0;
+  animation:
+    lift 0.25s var(--ease-out) calc(var(--t) - 0.25s) both,
+    carry 1.1s cubic-bezier(0.45, 0, 0.25, 1) var(--t) both,
+    settle 0.25s var(--ease-out) calc(var(--t) + 1.1s) both;
+}
+
+@keyframes lift {
+  from { scale: 1; box-shadow: none; }
+  to { scale: 1.06; }
+}
+
+@keyframes carry {
+  from { translate: 0 0; }
+  to { translate: var(--dx) var(--dy); }
+}
+
+@keyframes settle {
+  from { scale: 1.06; }
+  to { scale: 1; }
+}
+
+/* A fingertip: it touches the card, carries it, and lifts away */
+.finger {
+  position: absolute;
+  z-index: 4;
+  width: 7cqi;
+  height: 7cqi;
+  margin: -3.5cqi 0 0 -3.5cqi;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(125, 211, 230, 0.35) 60%, transparent 72%);
+  border: 2px solid rgba(225, 248, 255, 0.85);
+  box-shadow: 0 0 14px rgba(125, 211, 230, 0.7);
+  pointer-events: none;
+  opacity: 0;
+  animation:
+    touch 0.45s var(--ease-out) calc(var(--t) - 0.45s) both,
+    carry 1.1s cubic-bezier(0.45, 0, 0.25, 1) var(--t) both,
+    release 0.4s ease-out calc(var(--t) + 1.15s) forwards;
+}
+
+@keyframes touch {
+  from { opacity: 0; scale: 1.8; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes release {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 1.6; }
+}
+
+.flip {
+  position: absolute;
+  width: 19cqi;
+  height: 25cqi;
+  perspective: 60cqi;
+}
+
+.flipInner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: turn 0.6s var(--ease-out) var(--t) both;
+}
+
+@keyframes turn {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
+.stage .flipBack,
+.stage .flipFace {
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.stage .flipFace {
+  transform: rotateY(180deg);
+}
+
+.later {
+  opacity: 0;
+  animation: appear 0.4s var(--ease-out) var(--t) both;
+}
+
+.tBadge .later {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* The first count gives way to the next */
+.tBadge .until {
+  animation:
+    appear 0.3s var(--ease-out) var(--t) both,
+    vanish 0.2s linear 4.2s forwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes vanish {
+  to { opacity: 0; }
+}
+
+/* The finished group goes up and away together, its verse left in its place */
+.leave {
+  position: absolute;
+  inset: 0;
+  animation: leaveUp 0.7s var(--ease-in, ease-in) 2.9s both;
+}
+
+@keyframes leaveUp {
+  0% { transform: none; opacity: 1; filter: none; }
+  30% { filter: drop-shadow(0 0 10px rgba(226, 191, 114, 0.95)); }
+  100% { transform: translateY(-30cqi); opacity: 0; }
+}
+
+.tTop {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.again {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+/* Words going into the category card: carried there together (a run), or already there, then sinking into it */
+.run,
+.sink {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.run {
+  translate: 0 0;
+  animation:
+    carry 1.1s cubic-bezier(0.45, 0, 0.25, 1) var(--t) both,
+    sinkIn 0.45s var(--ease-in, ease-in) calc(var(--t) + 1.15s) forwards;
+}
+
+.sink {
+  animation: sinkIn 0.45s var(--ease-in, ease-in) var(--t) forwards;
+}
+
+@keyframes sinkIn {
+  0% { scale: 1; opacity: 1; filter: none; }
+  40% { filter: drop-shadow(0 0 8px rgba(226, 191, 114, 0.9)); }
+  100% { scale: 0.35; opacity: 0; }
+}
+
+/* The category card's count, one value after another */
+.tCount {
+  display: grid;
+  justify-items: center;
+}
+
+.tCount > .cStep {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation:
+    countIn 0.35s var(--ease-out) var(--t) both,
+    vanish 0.12s linear var(--u) forwards;
+}
+
+@keyframes countIn {
+  0% { opacity: 0; scale: 1.6; }
+  60% { opacity: 1; scale: 0.92; }
+  100% { opacity: 1; scale: 1; }
+}
+.tCount > .cStep { font-size: 3.1cqi; }
+
+/* Save and the story / how-to button, side by side */
+.barRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The chosen level lights up while the transition closes. */
+.lit,
+a.cell.lit {
+  box-shadow: 0 0 0 3px #ffd54a, 0 0 22px 4px rgba(255, 205, 60, 0.7) !important;
+  animation: lit 0.5s ease-out;
+}
+
+@keyframes lit {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit { animation: none; }
+}
